@@ -5,7 +5,9 @@ TinyDesk's `py` is TinyDesk Shell's MicroPython
 interpreter, the `py` command, files, `machine`, `asyncio`, `neopixel`,
 the network modules)
 with TinyDesk's own modules added: `tinydesk` (`td_py_mod.c`), `_tdui`
-(`td_py_tdui.c`) and the frozen `tdui` and `tdapp`
+(`td_py_tdui.c`), `nn` (`td_py_nn.c`, over `third_party/bnn`), `audio`
+(`td_py_audio.c`, sound from `td_audio_host.c`) and the frozen `tdui` and
+`tdapp`
 (`ports/common/python/modules`). MicroPython lists every module and name
 in tables generated at build time, so TinyDesk keeps its own:
 `ports/common/python/gen` (`genhdr/`, `frozen/`), used by every build

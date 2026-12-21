@@ -369,7 +369,6 @@ enum {
     MP_QSTR_bar_space_range_space_or_space_colour,
     MP_QSTR_base,
     MP_QSTR_base_url,
-    MP_QSTR_batch,
     MP_QSTR_baud,
     MP_QSTR_before_read,
     MP_QSTR_bg,
@@ -511,7 +510,6 @@ enum {
     MP_QSTR_fonts,
     MP_QSTR_frames,
     MP_QSTR_framing,
-    MP_QSTR_free,
     MP_QSTR_freeze,
     MP_QSTR_fullscreen,
     MP_QSTR_funcs,
@@ -615,7 +613,6 @@ enum {
     MP_QSTR_mpy,
     MP_QSTR_mqtt_space_reconnect_colon__space__percent_r,
     MP_QSTR_mqtt_colon__space__percent_r,
-    MP_QSTR_ms,
     MP_QSTR_msg,
     MP_QSTR_msgbox,
     MP_QSTR_n,
@@ -661,7 +658,6 @@ enum {
     MP_QSTR_pages,
     MP_QSTR_paint,
     MP_QSTR_panel,
-    MP_QSTR_params,
     MP_QSTR_parse_headers,
     MP_QSTR_password,
     MP_QSTR_patch,
@@ -866,10 +862,8 @@ enum {
     MP_QSTR_wsclient,
     MP_QSTR_wss,
     MP_QSTR_wss_colon__slash__slash_,
-    MP_QSTR_x,
     MP_QSTR_x0,
     MP_QSTR_x1,
-    MP_QSTR_y,
     MP_QSTR_y0,
     MP_QSTR_y1,
     MP_QSTR__brace_open__brace_close__slash_file_slash__brace_open__brace_close__slash__brace_open__brace_close_,
@@ -1210,7 +1204,6 @@ const qstr_hash_t mp_qstr_frozen_const_hashes[] = {
     60286,
     18160,
     25380,
-    4121,
     17975,
     38449,
     28352,
@@ -1352,7 +1345,6 @@ const qstr_hash_t mp_qstr_frozen_const_hashes[] = {
     40485,
     55563,
     60349,
-    15089,
     50862,
     42202,
     27400,
@@ -1456,7 +1448,6 @@ const qstr_hash_t mp_qstr_frozen_const_hashes[] = {
     17857,
     17533,
     63572,
-    28347,
     18044,
     61225,
     46539,
@@ -1502,7 +1493,6 @@ const qstr_hash_t mp_qstr_frozen_const_hashes[] = {
     63365,
     12583,
     7763,
-    57977,
     44963,
     28570,
     40587,
@@ -1707,10 +1697,8 @@ const qstr_hash_t mp_qstr_frozen_const_hashes[] = {
     13816,
     31986,
     296,
-    46557,
     29005,
     29004,
-    46556,
     29036,
     29037,
     38218,
@@ -2051,7 +2039,6 @@ const qstr_len_t mp_qstr_frozen_const_lengths[] = {
     19,
     4,
     8,
-    5,
     4,
     11,
     2,
@@ -2193,7 +2180,6 @@ const qstr_len_t mp_qstr_frozen_const_lengths[] = {
     5,
     6,
     7,
-    4,
     6,
     10,
     5,
@@ -2297,7 +2283,6 @@ const qstr_len_t mp_qstr_frozen_const_lengths[] = {
     3,
     18,
     8,
-    2,
     3,
     6,
     1,
@@ -2343,7 +2328,6 @@ const qstr_len_t mp_qstr_frozen_const_lengths[] = {
     5,
     5,
     5,
-    6,
     13,
     8,
     5,
@@ -2548,10 +2532,8 @@ const qstr_len_t mp_qstr_frozen_const_lengths[] = {
     8,
     3,
     6,
-    1,
     2,
     2,
-    1,
     2,
     2,
     13,
@@ -2570,7 +2552,7 @@ const qstr_pool_t mp_qstr_frozen_const_pool = {
     MP_QSTRnumber_of, // previous pool size
     true, // is_sorted
     10, // allocated entries
-    838, // used entries
+    832, // used entries
     (qstr_hash_t *)mp_qstr_frozen_const_hashes,
     (qstr_len_t *)mp_qstr_frozen_const_lengths,
     {
@@ -2901,7 +2883,6 @@ const qstr_pool_t mp_qstr_frozen_const_pool = {
         "bar range or colour",
         "base",
         "base_url",
-        "batch",
         "baud",
         "before_read",
         "bg",
@@ -3043,7 +3024,6 @@ const qstr_pool_t mp_qstr_frozen_const_pool = {
         "fonts",
         "frames",
         "framing",
-        "free",
         "freeze",
         "fullscreen",
         "funcs",
@@ -3147,7 +3127,6 @@ const qstr_pool_t mp_qstr_frozen_const_pool = {
         "mpy",
         "mqtt reconnect: %r",
         "mqtt: %r",
-        "ms",
         "msg",
         "msgbox",
         "n",
@@ -3193,7 +3172,6 @@ const qstr_pool_t mp_qstr_frozen_const_pool = {
         "pages",
         "paint",
         "panel",
-        "params",
         "parse_headers",
         "password",
         "patch",
@@ -3398,10 +3376,8 @@ const qstr_pool_t mp_qstr_frozen_const_pool = {
         "wsclient",
         "wss",
         "wss://",
-        "x",
         "x0",
         "x1",
-        "y",
         "y0",
         "y1",
         "{}/file/{}/{}",
@@ -48403,7 +48379,7 @@ MICROPY_FROZEN_LIST_ITEM("tdapp", "tdapp.py")
 
 /*
 byte sizes:
-qstr content: 838 unique, 9846 bytes
+qstr content: 832 unique, 9803 bytes
 bc content: 36355
 const str content: 2175
 const int content: 40
@@ -48413,5 +48389,5 @@ const table ptr content: 197 entries, 788 bytes
 raw code content: 507 * 4 = 8112
 mp_frozen_mpy_names_content: 273
 mp_frozen_mpy_content_size: 72
-total: 59021
+total: 58978
 */

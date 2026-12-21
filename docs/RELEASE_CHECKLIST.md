@@ -7,11 +7,15 @@ https://tinydesk-project.github.io/.
 
 ## Tests before a release
 
-- Host CMake/CTest on Linux and Windows, and all POSIX shell tests.
+- Host CMake/CTest on Linux, Windows and macOS (the release workflow's
+  macOS job), and all POSIX shell tests.
 - Builds: Desktop for ESP32-C6 8 MB, ESP32 16 MB with PSRAM, ESP32 4 MB and
   ESP32-S3 16 MB with Octal PSRAM; the Shell edition for ESP32-C6, ESP32 and
   ESP32-S3; the Windows and Linux programs
-  of both editions (`tinydesk.exe`, `tdsh.exe`, and their Linux builds).
+  of both editions (`tinydesk.exe`, `tdsh.exe`, and their Linux builds); the
+  macOS desktop program (universal, signed ad hoc). Before the first macOS
+  release, and after audio or terminal changes, start it on a real Mac
+  (Apple silicon, and Intel if one is at hand): mouse, keys, `audio.note(60, 500)`.
 - The source revision and SHA-256 of every tested image are recorded. An
   older dist folder does not count for changed source.
 - On each board: cold boot, drag/resize, open/save/reopen a file, a shell
@@ -49,7 +53,7 @@ https://tinydesk-project.github.io/.
    builds firmware, and creates a **draft prerelease**.
 4. Review the draft: version, all seven board/edition images, the app images
    and update feeds of the boards that update over the air, manifests, the
-   four PC downloads, checksums, source and licence material, and the
+   five PC downloads, checksums, source and licence material, and the
    release text.
 5. Publish the draft, then run the docs site's *GitHub Pages* workflow
    (Actions, Run workflow): `tools/fetch_release.py` copies the newest

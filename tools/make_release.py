@@ -30,6 +30,7 @@ see its README.
     python tools/make_release.py [--site ../tinydesk-site/site] [--out dist] [--allow-board-conf]
         [--host-linux-desktop build/tinydesk] [--host-linux-shell build-shell/tdsh_host]
         [--host-windows-desktop build/tinydesk.exe] [--host-windows-shell build-shell/tdsh_host.exe]
+        [--host-macos-desktop build/tinydesk]
 
 The shell edition is optional: boards whose build is missing are left out
 (with a note). Needs esptool (in the ESP-IDF Python environment; `pip
@@ -189,7 +190,7 @@ def package_firmware(out, edition, title, version, builds):
 
 
 def package_host(out, name, binary, exe_name, licences, notes):
-    """One PC program as <name>.tar.gz (Linux) or <name>.zip (Windows)."""
+    """One PC program as <name>.tar.gz (Linux, macOS) or <name>.zip (Windows)."""
     if not os.path.exists(binary):
         sys.exit("no such program: %s" % binary)
     readme = "\n".join(notes) + "\n"
@@ -255,6 +256,7 @@ def main():
     ap.add_argument("--host-linux-shell", help="the Linux shell program (build-shell/tdsh_host)")
     ap.add_argument("--host-windows-desktop", help="the Windows desktop program (build/tinydesk.exe)")
     ap.add_argument("--host-windows-shell", help="the Windows shell program (build-shell/tdsh_host.exe)")
+    ap.add_argument("--host-macos-desktop", help="the macOS desktop program, universal (build/tinydesk)")
     args = ap.parse_args()
 
     found = collect(args)
@@ -297,7 +299,9 @@ def main():
     # The desktop programs include MicroPython (the py command).
     tdsh = os.path.join(ROOT, "third_party", "tdsh")
     python_licence = [(os.path.join(tdsh, "third_party", "micropython", "LICENSE"), "LICENSE-MicroPython"),
-                      (os.path.join(tdsh, "licenses", "micropython-lib-LICENSE.txt"), "LICENSE-micropython-lib")]
+                      (os.path.join(tdsh, "licenses", "micropython-lib-LICENSE.txt"), "LICENSE-micropython-lib"),
+                      # Python's nn module
+                      (os.path.join(ROOT, "third_party", "bnn", "LICENSE"), "LICENSE-bnn")]
     hosts = []
     if args.host_linux_desktop:
         hosts.append(("tinydesk-desktop-linux-x86_64", args.host_linux_desktop, "tinydesk", licence + shell_licence + python_licence, [
@@ -324,6 +328,19 @@ def main():
             "Start tdsh.exe in Windows Terminal (or any console window):", "", "  .\\tdsh.exe", "",
             "Its files live in %LOCALAPPDATA%\\tdsh\\rootfs (your real files are not used).",
             "Type 'help' for the commands, 'exit' to leave."]))
+    if args.host_macos_desktop:
+        hosts.append(("tinydesk-desktop-macos-universal", args.host_macos_desktop, "tinydesk", licence + shell_licence + python_licence, [
+            "TinyDesk Desktop %s for macOS (Apple silicon and Intel, macOS 11 or later)" % version, "",
+            "Run it in Terminal (or iTerm2), in a window of at least 80 x 25:", "", "  ./tinydesk", "",
+            "The first time, macOS may refuse it (\"cannot be opened\" / \"Apple could not",
+            "verify\"): the program is signed ad hoc, not notarized. Remove the download",
+            "mark once, in this folder:", "", "  xattr -d com.apple.quarantine tinydesk", "",
+            "or, after the first try, allow it in System Settings > Privacy & Security.",
+            "In Terminal, View > Allow Mouse Reporting must be on (it is by default), and",
+            "Settings > Profiles > Keyboard > Use Option as Meta key gives the Alt keys.", "",
+            "Files live in ./tinydesk_fs, settings in ./tinydesk_settings.bin (the",
+            "directory you start it in). Python's audio module plays through the Mac's",
+            "sound. Quit: Start > Exit, or Ctrl+C."]))
     for name, binary, exe, lic, notes in hosts:
         package_host(out, name, binary, exe, lic, notes)
     if hosts:

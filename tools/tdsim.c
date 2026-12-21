@@ -408,6 +408,16 @@ int main(int argc, char **argv)
     int cols = 80, rows = 25, first = 1;
     if (argc > 1 && sscanf(argv[1], "size=%dx%d", &cols, &rows) == 2)
         first = 2;
+    /* Python's audio module stays silent here (its clock runs, no device),
+     * unless TD_AUDIO says otherwise: wav:FILE records it for tests. */
+    if (!getenv("TD_AUDIO"))
+    {
+#ifdef _WIN32
+        _putenv("TD_AUDIO=off");
+#else
+        setenv("TD_AUDIO", "off", 1);
+#endif
+    }
 
     s_out = fdopen(dup(1), "w");
     if (!s_out)

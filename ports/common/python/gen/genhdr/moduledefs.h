@@ -72,6 +72,10 @@ extern const struct _mp_obj_module_t td_tdui_module;
 #undef MODULE_DEF__TDUI
 #define MODULE_DEF__TDUI { MP_ROM_QSTR(MP_QSTR__tdui), MP_ROM_PTR(&td_tdui_module) },
 
+extern const struct _mp_obj_module_t td_py_audio_module;
+#undef MODULE_DEF_AUDIO
+#define MODULE_DEF_AUDIO { MP_ROM_QSTR(MP_QSTR_audio), MP_ROM_PTR(&td_py_audio_module) },
+
 extern const struct _mp_obj_module_t mp_module_builtins;
 #undef MODULE_DEF_BUILTINS
 #define MODULE_DEF_BUILTINS { MP_ROM_QSTR(MP_QSTR_builtins), MP_ROM_PTR(&mp_module_builtins) },
@@ -96,6 +100,10 @@ extern const struct _mp_obj_module_t td_network_module;
 #undef MODULE_DEF_NETWORK
 #define MODULE_DEF_NETWORK { MP_ROM_QSTR(MP_QSTR_network), MP_ROM_PTR(&td_network_module) },
 
+extern const struct _mp_obj_module_t td_py_nn_module;
+#undef MODULE_DEF_NN
+#define MODULE_DEF_NN { MP_ROM_QSTR(MP_QSTR_nn), MP_ROM_PTR(&td_py_nn_module) },
+
 extern const struct _mp_obj_module_t td_socket_module;
 #undef MODULE_DEF_SOCKET
 #define MODULE_DEF_SOCKET { MP_ROM_QSTR(MP_QSTR_socket), MP_ROM_PTR(&td_socket_module) },
@@ -118,12 +126,14 @@ extern const struct _mp_obj_module_t mp_module_tls;
 
 
 #define MICROPY_REGISTERED_MODULES \
+    MODULE_DEF_AUDIO \
     MODULE_DEF_BUILTINS \
     MODULE_DEF_CMATH \
     MODULE_DEF_GC \
     MODULE_DEF_MATH \
     MODULE_DEF_MICROPYTHON \
     MODULE_DEF_NETWORK \
+    MODULE_DEF_NN \
     MODULE_DEF_SOCKET \
     MODULE_DEF_SYS \
     MODULE_DEF_TDSH \

@@ -3,6 +3,7 @@
  * running in the Terminal app. Files live in ./tinydesk_fs (shared by the
  * shell and the Files app); settings in ./tinydesk_settings.bin.
  */
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -127,6 +128,12 @@ static void welcome_done(int button, void *user)
 
 void td_host_setup(const td_hal_t *hal, const char *platform_name)
 {
+#ifdef SIGPIPE
+    /* A write to a socket the other end closed (MQTT, telnet, SFTP, Python)
+     * fails with EPIPE instead of ending the program. Linux sends with
+     * MSG_NOSIGNAL already; macOS has no such flag. */
+    signal(SIGPIPE, SIG_IGN);
+#endif
     static char fs_root[512];
     if (!getcwd(fs_root, sizeof(fs_root) - 16))
         snprintf(fs_root, sizeof(fs_root), ".");

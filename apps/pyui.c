@@ -663,7 +663,10 @@ static bool win_event(td_window_t *win, const td_event_t *ev)
         if (o->kind == K_CANVAS && o->win == wo->id && td_rect_contains(o->rect, ev->x, ev->y))
         {
             if (ev->action == TD_MOUSE_PRESS && ev->button == 0)
+            {
                 wo->held_canvas = o->id;
+                win->focus = NULL;   /* the canvas takes the keys: Space and Enter reach on_key */
+            }
             post(TD_PYUI_EV_MOUSE, o->id, ev->x - o->rect.x, ev->y - o->rect.y, ev->button, ev->action, NULL);
             return true;
         }
@@ -3009,6 +3012,16 @@ static void run_request(const td_pyui_msg_t *m, char *text)
     case TD_PYUI_FOCUS:
         if (o->kind == K_WINDOW)
             td_win_focus(o->w);
+        else if (o->kind == K_CANVAS)
+        {
+            /* no widget has the keys: they all reach the window's on_key */
+            obj_t *wo = find(o->win);
+            if (wo && wo->w)
+            {
+                wo->w->focus = NULL;
+                td_wm_invalidate();
+            }
+        }
         else if (w)
             td_widget_focus(w);
         break;

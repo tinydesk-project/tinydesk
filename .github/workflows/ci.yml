@@ -32,8 +32,11 @@ jobs:
 
   host:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # macOS: the release's macOS program is built by release.yml; this
+        # keeps the code compiling and tested there on every push.
+        os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

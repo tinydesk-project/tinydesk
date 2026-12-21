@@ -220,19 +220,41 @@ endif()
 # ------------------------------------------------- MicroPython (py)
 # MicroPython from TinyDesk Shell (third_party/tdsh/python: the
 # interpreter, the py command, machine), with TinyDesk's own modules
-# (tinydesk, _tdui; tdui and tdapp frozen) and the tables generated for
-# both in ports/common/python/gen (tools/micropython/gen.sh).
+# (tinydesk, _tdui, nn, audio; tdui and tdapp frozen) and the tables generated
+# for both in ports/common/python/gen (tools/micropython/gen.sh).
 if(TD_WITH_TDSH AND TD_WITH_PYTHON)
     include(${TDSH_ROOT}/python/tdsh_python.cmake)
     tdsh_add_python(NAME td_python
         GEN_DIR ${CMAKE_CURRENT_SOURCE_DIR}/ports/common/python/gen
         EXTRA_SRCS ${CMAKE_CURRENT_SOURCE_DIR}/ports/common/python/td_py_mod.c
                    ${CMAKE_CURRENT_SOURCE_DIR}/ports/common/python/td_py_tdui.c
+                   ${CMAKE_CURRENT_SOURCE_DIR}/ports/common/python/td_py_nn.c
+                   ${CMAKE_CURRENT_SOURCE_DIR}/ports/common/python/td_py_audio.c
+                   ${CMAKE_CURRENT_SOURCE_DIR}/ports/common/python/td_audio_host.c
+                   ${CMAKE_CURRENT_SOURCE_DIR}/third_party/bnn/nn.c
         LINK tdsh tinydesk_apps
         COMPAT_FLAG ${TDSH_COMPAT_FLAG}
         BOARD_NAME TinyDesk
         HELP_EXTERNAL)   # td_py_mod.c's help() text
-    target_include_directories(td_python PUBLIC ports/common/python)
+    target_include_directories(td_python PUBLIC ports/common/python third_party/bnn)
+    # nn (td_py_nn.c): bnn, third-party code (MIT). Its messages go to the
+    # module (td_nn_io.h), not to the terminal; optimised in every build,
+    # since training is its hot loop.
+    set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/third_party/bnn/nn.c PROPERTIES COMPILE_OPTIONS
+        "-w;-O2;-include;${CMAKE_CURRENT_SOURCE_DIR}/ports/common/python/td_nn_io.h")
+    # audio (td_py_audio.c): the system's sound (td_audio_host.c). Windows
+    # waveOut, macOS AudioQueue; Linux loads libasound when first used.
+    set_source_files_properties(${CMAKE_CURRENT_SOURCE_DIR}/ports/common/python/td_py_audio.c PROPERTIES
+        COMPILE_OPTIONS "-O2")
+    find_package(Threads REQUIRED)
+    target_link_libraries(td_python PRIVATE Threads::Threads)
+    if(WIN32)
+        target_link_libraries(td_python PRIVATE winmm)
+    elseif(APPLE)
+        target_link_libraries(td_python PRIVATE "-framework AudioToolbox" "-framework CoreFoundation")
+    else()
+        target_link_libraries(td_python PRIVATE ${CMAKE_DL_LIBS})
+    endif()
     if(TD_MBEDTLS_DIR)
         # ssl, and hashlib's sha1 and md5, come from mbedTLS (sha256 without it too)
         target_compile_definitions(td_python PRIVATE TD_PY_MBEDTLS)
@@ -378,6 +400,12 @@ if(TD_BUILD_TESTS)
                      $<TARGET_FILE:tdsim>)
             # The app library (tdapp) works there: pages, links, bindings.
             add_test(NAME tdapp_works COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_tdapp.py
+                     $<TARGET_FILE:tdsim>)
+            # The nn module (bnn) trains, predicts, saves and loads there.
+            add_test(NAME nn_works COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_nn.py
+                     $<TARGET_FILE:tdsim>)
+            # The audio module keeps time and schedules notes (silently there).
+            add_test(NAME audio_works COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_audio.py
                      $<TARGET_FILE:tdsim>)
         endif()
     endif()

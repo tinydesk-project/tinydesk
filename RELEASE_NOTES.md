@@ -166,7 +166,10 @@ without PSRAM (0.1.3); the SD card at `/sd` and in Files (0.1.2);
 * **PC programs:** `tinydesk-desktop-windows-x64.zip` and
   `tinydesk-shell-windows-x64.zip` (Windows 10 or later, run them in Windows
   Terminal), `tinydesk-desktop-linux-x86_64.tar.gz` and
-  `tinydesk-shell-linux-x86_64.tar.gz` (x86_64, built on Ubuntu 22.04).
+  `tinydesk-shell-linux-x86_64.tar.gz` (x86_64, built on Ubuntu 22.04),
+  `tinydesk-desktop-macos-universal.tar.gz` (Apple silicon and Intel, macOS
+  11 or later; not notarized: `xattr -d com.apple.quarantine tinydesk` once,
+  see its README.txt).
 
 Check the files against `SHA256SUMS.txt`. The firmware is not signed.
 Factory flashing can erase user data: back up an existing board first.

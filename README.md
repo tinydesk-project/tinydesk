@@ -26,7 +26,7 @@ and xterm mouse reporting (for example, configured PuTTY) on the board's serial
 port and you get a desktop, with a full shell,
 [TinyDesk Shell](https://github.com/tinydesk-project/tinydesk-shell), in a
 Terminal window. The core is portable C11; ports exist for ESP32 boards
-(ESP-IDF), Linux and Windows, and a new target needs four functions.
+(ESP-IDF), Linux, Windows and macOS, and a new target needs four functions.
 
 * Pure C11 core with no third-party dependencies. Screen buffers are allocated
   at initialization; pasted text can grow a heap buffer with `realloc()`.
@@ -72,7 +72,11 @@ Terminal window. The core is portable C11; ports exist for ESP32 boards
   On the boards, root's scripts drive pins and buses with `machine` (Pin,
   ADC, PWM, I2C, SPI, UART, NeoPixel LEDs); pins TinyDesk uses are refused.
   With `tdui` a script opens windows of its own (buttons, text boxes,
-  lists, canvases, dialogs) and handles them in Python.
+  lists, canvases, dialogs) and handles them in Python. The `nn` module
+  trains and runs small neural networks on the device (dense,
+  convolutional and text networks, saved as `.bnn3` files), and `audio`
+  plays notes, drums and recorded sound on the PC programs' sound card,
+  scheduled on its own clock.
   `with canvas.batch():` groups visible drawing without intermediate
   frames (a 1000 ms deadline releases an unfinished group); `canvas.bar()`
   repaints a meter in one request. Canvas buttons belong to their page.
@@ -177,7 +181,9 @@ for the list. The `py` command is [MicroPython](third_party/tdsh/third_party/mic
 (MIT; its SHA-256 code from `lib/crypto-algorithms` is public domain), which
 comes with TinyDesk Shell (`third_party/tdsh/third_party/micropython`, its
 port in `third_party/tdsh/python`); TinyDesk adds its own modules in
-`ports/common/python`. The pixel text of Python windows uses glyphs of the
+`ports/common/python`. Its `nn` module is
+[bnn](third_party/bnn/README.md) by Shivang Chikani (MIT, in
+`third_party/bnn`). The pixel text of Python windows uses glyphs of the
 console font Uni2-VGA16 by Dmitry Bolkhovityanov (MIT), in
 `apps/pyui_font.c`. The CrowPanel's larger LCD fonts are made from
 Terminus Font by Dimitar Toshkov Zhekov (SIL Open Font License 1.1,

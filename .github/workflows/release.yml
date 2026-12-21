@@ -4,7 +4,7 @@
 # tools/fetch_release.py copies a release into it.
 #
 #   TinyDesk Desktop: ESP32-C6, ESP32 (PSRAM), ESP32 (4 MB), ESP32-S3 firmware;
-#                     Linux and Windows programs
+#                     Linux, Windows and macOS (universal) programs
 #   TinyDesk Shell:   ESP32-C6, ESP32, ESP32-S3 firmware; Linux and Windows programs
 name: release
 
@@ -110,8 +110,71 @@ jobs:
             build/tinydesk.exe
             build-shell/tdsh_host.exe
 
+  host-macos:
+    # TinyDesk Desktop for macOS: one universal program (Apple silicon and
+    # Intel), macOS 11 or later, signed ad hoc (unsigned arm64 code does not
+    # run). Not notarized: README.txt in the package says how to open it.
+    needs: checks
+    runs-on: macos-14
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: mbedTLS for MQTT over TLS
+        shell: bash
+        run: |
+          git clone --quiet --depth 1 --branch "$MBEDTLS_TAG" --recurse-submodules --shallow-submodules \
+            https://github.com/Mbed-TLS/mbedtls.git ../mbedtls-src
+          echo "MBEDTLS_DIR=$(cd ../mbedtls-src && pwd)" >> "$GITHUB_ENV"
+      - name: Build the desktop (universal)
+        run: |
+          brew install ninja
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DTD_REQUIRE_TLS=ON -DTD_MBEDTLS_DIR="$MBEDTLS_DIR"
+          cmake --build build
+          ctest --test-dir build --output-on-failure --no-tests=error
+          lipo -archs build/tinydesk | grep -q x86_64
+          lipo -archs build/tinydesk | grep -q arm64
+          # the sound backend is linked (Python's audio module)
+          otool -L build/tinydesk | grep -q AudioToolbox
+          strip build/tinydesk
+          codesign --force --sign - build/tinydesk
+          codesign --verify --verbose build/tinydesk
+      - name: MQTT over TLS is built in, Python runs
+        shell: bash
+        run: |
+          mkdir -p sim && cd sim
+          ../build/tdsim wait=300 key=Enter wait=1500 'type=mqtt connect mqtts://127.0.0.1:1\r' wait=3000 shot > tls.txt
+          cat tls.txt
+          if grep -q "not available in this build" tls.txt; then echo "::error::built without MQTT over TLS"; exit 1; fi
+          grep -q "Connecting to mqtts://127.0.0.1:1" tls.txt
+          ../build/tdsim wait=300 key=Enter wait=1500 'type=py -c "import nn, audio, tdui; print(6 * 7, 2 ** 70)"\r' wait=3000 shot > py.txt
+          cat py.txt
+          grep -q "42 1180591620717411303424" py.txt
+      - name: The Intel half starts (under Rosetta, when the runner has it)
+        shell: bash
+        run: |
+          if ! arch -x86_64 /usr/bin/true 2>/dev/null; then echo "no Rosetta on this runner: skipped"; exit 0; fi
+          mkdir -p sim-x86 && cd sim-x86
+          arch -x86_64 ../build/tdsim wait=300 key=Enter wait=1500 'type=py -c "print(6 * 7)"\r' wait=3000 shot > py.txt
+          cat py.txt
+          grep -q "^.*42" py.txt
+      - name: Sound device (for information; runners may have none)
+        shell: bash
+        continue-on-error: true
+        timeout-minutes: 2
+        run: |
+          mkdir -p sim-audio && cd sim-audio
+          TD_AUDIO=on ../build/tdsim wait=300 key=Enter wait=1500 'type=py -c "import audio; print(chr(65) + 7 * chr(66), audio.available())"\r' wait=3000 shot | grep -a "ABBBBBBB" || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: host-macos
+          path: build/tinydesk
+
   release:
-    needs: [host-linux, host-windows]
+    needs: [host-linux, host-windows, host-macos]
     runs-on: ubuntu-latest
     container: espressif/idf:v5.3.1
     steps:
@@ -145,7 +208,8 @@ jobs:
             --host-linux-desktop host/host-linux/build/tinydesk \
             --host-linux-shell host/host-linux/build-shell/tdsh_host \
             --host-windows-desktop host/host-windows/build/tinydesk.exe \
-            --host-windows-shell host/host-windows/build-shell/tdsh_host.exe
+            --host-windows-shell host/host-windows/build-shell/tdsh_host.exe \
+            --host-macos-desktop host/host-macos/tinydesk
           echo "VERSION=$(python -c "import json;print(json.load(open('ports/esp32c6/build/project_description.json'))['project_version'])")" >> "$GITHUB_ENV"
 
       - name: Release
