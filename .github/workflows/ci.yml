@@ -103,8 +103,19 @@ jobs:
           git -C /tmp/mp submodule update --init lib/micropython-lib
           (cd third_party/tdsh && sh tools/micropython/gen.sh /tmp/mp)
           sh tools/micropython/gen.sh /tmp/mp
-          git -C third_party/tdsh diff --stat --exit-code -- python/gen
-          git diff --stat --exit-code -- ports/common/python/gen
+          # On a difference, the error annotation shows it (readable without
+          # the log): the start of the diff, newlines as %0A.
+          ok=1
+          for d in third_party/tdsh:python/gen .:ports/common/python/gen; do
+            repo=${d%%:*}; dir=${d#*:}
+            if ! git -C "$repo" diff --quiet -- "$dir"; then
+              ok=0
+              git -C "$repo" diff --stat -- "$dir"
+              diff=$(git -C "$repo" diff -U1 -- "$dir" | head -c 6000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+              echo "::error title=$repo/$dir is not current::$diff"
+            fi
+          done
+          test $ok = 1
 
   firmware:
     runs-on: ubuntu-latest
