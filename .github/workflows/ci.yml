@@ -111,7 +111,8 @@ jobs:
             if ! git -C "$repo" diff --quiet -- "$dir"; then
               ok=0
               git -C "$repo" diff --stat -- "$dir"
-              diff=$(git -C "$repo" diff -U1 -- "$dir" | head -c 6000 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+              git -C "$repo" diff -U1 -- "$dir" > /tmp/gen.diff
+              diff=$(head -c 6000 /tmp/gen.diff | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
               echo "::error title=$repo/$dir is not current::$diff"
             fi
           done
