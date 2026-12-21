@@ -115,7 +115,7 @@ jobs:
     # Intel), macOS 11 or later, signed ad hoc (unsigned arm64 code does not
     # run). Not notarized: README.txt in the package says how to open it.
     needs: checks
-    runs-on: macos-14
+    runs-on: macos-latest           # Apple silicon; the universal build covers Intel
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
